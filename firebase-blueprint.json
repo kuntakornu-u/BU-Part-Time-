@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profiles for student, employer or admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "role": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "lineId": { "type": "string" },
+        "isBanned": { "type": "boolean" },
+        "studentId": { "type": "string" },
+        "faculty": { "type": "string" },
+        "major": { "type": "string" },
+        "year": { "type": "integer" },
+        "skills": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "experience": { "type": "string" },
+        "bankAccount": {
+          "type": "object",
+          "properties": {
+            "bankName": { "type": "string" },
+            "accountNumber": { "type": "string" },
+            "promptPay": { "type": "string" }
+          }
+        },
+        "availability": {
+          "type": "object"
+        },
+        "preferredLocations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "preferredJobTypes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "wallet": {
+          "type": "object",
+          "properties": {
+            "balance": { "type": "number" },
+            "transactions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "jobId": { "type": "string" },
+                  "jobTitle": { "type": "string" },
+                  "employerName": { "type": "string" },
+                  "amount": { "type": "number" },
+                  "date": { "type": "string" },
+                  "type": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "companyName": { "type": "string" },
+        "businessLicense": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "rating": { "type": "number" }
+      },
+      "required": ["id", "role", "name", "email"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Job opening details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "employerId": { "type": "string" },
+        "employerName": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "salary": { "type": "number" },
+        "salaryType": { "type": "string" },
+        "slotsRequired": { "type": "integer" },
+        "slotsFilled": { "type": "integer" },
+        "locationType": { "type": "string" },
+        "locationName": { "type": "string" },
+        "dates": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "timeSlots": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "isApproved": { "type": "boolean" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "isFlagged": { "type": "boolean" },
+        "flagReason": { "type": "string" }
+      },
+      "required": ["id", "title", "employerId", "employerName", "salary", "status", "createdAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Job applications submitted by students",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "employerId": { "type": "string" },
+        "employerName": { "type": "string" },
+        "salary": { "type": "number" },
+        "salaryType": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentPhone": { "type": "string" },
+        "studentLineId": { "type": "string" },
+        "studentSkills": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "studentResumeUrl": { "type": "string" },
+        "status": { "type": "string" },
+        "appliedAt": { "type": "string" },
+        "matchQuality": { "type": "string" },
+        "ratingGivenToStudent": { "type": "number" },
+        "reviewGivenToStudent": { "type": "string" },
+        "ratingGivenToEmployer": { "type": "number" },
+        "reviewGivenToEmployer": { "type": "string" }
+      },
+      "required": ["id", "jobId", "studentId", "status", "appliedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Chat message inside a job application thread",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "applicationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "type": { "type": "string" },
+        "attachmentUrl": { "type": "string" }
+      },
+      "required": ["id", "applicationId", "senderId", "senderRole", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user profiles"
+    },
+    "/jobs/{jobId}": {
+      "schema": "Job",
+      "description": "Collection of job posts"
+    },
+    "/applications/{applicationId}": {
+      "schema": "JobApplication",
+      "description": "Collection of job applications"
+    },
+    "/chatMessages/{chatMessageId}": {
+      "schema": "ChatMessage",
+      "description": "Collection of chat messages"
+    }
+  }
+}

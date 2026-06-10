@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Pillar 1/2)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    function isUserAdmin() {
+      return isSignedIn() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        getUserData(request.auth.uid).role == 'admin';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users Collection Rules ---
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) 
+        && request.resource.data.role in ['student', 'employer']
+        && (!request.resource.data.keys().hasAny(['isBanned']) || request.resource.data.isBanned == false);
+      allow update: if isOwner(userId)
+        && request.resource.data.role == resource.data.role // Role is immutable!
+        && (!request.resource.data.keys().hasAny(['isBanned']) || request.resource.data.isBanned == resource.data.isBanned) // Banning is admin-only!
+        || isUserAdmin();
+      allow delete: if isUserAdmin();
+    }
+
+    // --- Jobs Collection Rules ---
+    match /jobs/{jobId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && isValidId(jobId)
+        && request.resource.data.employerId == request.auth.uid
+        && request.resource.data.status == 'recruiting';
+      allow update: if isUserAdmin()
+        || (isSignedIn() && resource.data.employerId == request.auth.uid 
+            && request.resource.data.employerId == resource.data.employerId);
+      allow delete: if isUserAdmin()
+        || (isSignedIn() && resource.data.employerId == request.auth.uid);
+    }
+
+    // --- Applications Collection Rules ---
+    match /applications/{applicationId} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isUserAdmin()
+      );
+      allow create: if isSignedIn()
+        && isValidId(applicationId)
+        && request.resource.data.studentId == request.auth.uid
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || getUserData(request.auth.uid).isBanned != true);
+      allow update: if isSignedIn() && (
+        isUserAdmin() ||
+        resource.data.studentId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid
+      );
+      allow delete: if isUserAdmin() || (isSignedIn() && resource.data.studentId == request.auth.uid);
+    }
+
+    // --- ChatMessages Collection Rules ---
+    match /chatMessages/{messageId} {
+      allow read: if isSignedIn() && (
+        isUserAdmin() ||
+        exists(/databases/$(database)/documents/applications/$(resource.data.applicationId)) && (
+          get(/databases/$(database)/documents/applications/$(resource.data.applicationId)).data.studentId == request.auth.uid ||
+          get(/databases/$(database)/documents/applications/$(resource.data.applicationId)).data.employerId == request.auth.uid
+        )
+      );
+      allow create: if isSignedIn()
+        && isValidId(messageId)
+        && request.resource.data.senderId == request.auth.uid
+        && exists(/databases/$(database)/documents/applications/$(request.resource.data.applicationId)) && (
+          get(/databases/$(database)/documents/applications/$(request.resource.data.applicationId)).data.studentId == request.auth.uid ||
+          get(/databases/$(database)/documents/applications/$(request.resource.data.applicationId)).data.employerId == request.auth.uid
+        );
+      allow update: if false; // Messages are immutable!
+      allow delete: if isUserAdmin();
+    }
+  }
+}

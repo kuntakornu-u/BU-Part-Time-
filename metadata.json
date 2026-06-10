@@ -1,0 +1,6 @@
+{
+  "name": "Student Part-Time Job Hub",
+  "description": "แพลตฟอร์มจับคู่และสมัครงานพาร์ทไทม์สำหรับนักศึกษา ค้นหางานตามทักษะและเวลาว่าง พร้อมระบบแอดมินและผู้ประกอบการครบวงจร",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
